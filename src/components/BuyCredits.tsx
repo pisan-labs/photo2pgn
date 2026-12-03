@@ -1,7 +1,7 @@
 // Buying credits: the packs, and Paddle's checkout over the page. The prices
 // are public at /pricing (owner, 15 Nov); until the build has Paddle settings
 // the buttons say "Coming soon", and admins see why.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { CREDIT_PACKS, FREE_PER_DAY, FREE_PER_WEEK, REFUND_DAYS, packLabel, type CreditPack } from "../lib/credits";
 import { openCheckout, perCredit, type Buyer, type CheckoutConfig } from "../lib/checkout";
 
@@ -23,7 +23,8 @@ export function BuyCredits({
   admin?: boolean;
   /** Signed in: who pays. Signed out: buying needs an account. */
   buyer: Buyer | null;
-  onSignIn: () => void;
+  /** Opens the header's "Email code" panel; it stops the click (src/components/SignIn.tsx, openEmailCode). */
+  onSignIn: (click: MouseEvent<HTMLButtonElement>) => void;
   onClose: () => void;
   onPaid: () => void;
 }) {
@@ -68,6 +69,7 @@ export function BuyCredits({
             : "Buying opens soon. Until then, use your free credits or your own Anthropic API key."}
         </p>
       )}
+      {config && !buyer && <p>To buy, sign in first: with Google or a code sent by email, from the buttons at the top right.</p>}
       <p>
         One credit reads one scoresheet. Everyone also gets {FREE_PER_DAY} free credits a day, up to {FREE_PER_WEEK} a week.
       </p>
@@ -87,8 +89,8 @@ export function BuyCredits({
                 {state.kind === "opening" && state.pack === p.id ? "Opening…" : "Buy"}
               </button>
             ) : (
-              <button type="button" className="secondary" onClick={onSignIn}>
-                Sign in to buy
+              <button type="button" className="secondary" onClick={(e) => onSignIn(e)}>
+                Sign in by email
               </button>
             )}
           </li>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { prepareImage, type PreparedImage } from "../lib/image";
 import { PhotoEditor } from "./PhotoEditor";
 import { accessOptions, outMessage, readyToRead, renewalLine, type AccessOption, type OutOfCredits } from "../lib/access";
@@ -19,7 +19,8 @@ interface Props {
   signInAvailable: boolean;
   signedIn: boolean;
   userEmail?: string | null;
-  onOpenSignIn: () => void;
+  /** Opens the header's "Email code" panel; it stops the click (src/components/SignIn.tsx, openEmailCode). */
+  onOpenSignIn: (click: MouseEvent<HTMLButtonElement>) => void;
   /** Signed in, and this person's credits are used up until then. */
   out: OutOfCredits | null;
   /** The gateway's count for a signed-in person, when it could be asked. */
@@ -143,12 +144,12 @@ export function UploadPanel(p: Props) {
               <strong>{p.signedIn ? creditsLabel(p.credits) : "Sign in"}</strong>
               <small>
                 {!p.signedIn
-                  ? "With Google or a code sent by email."
+                  ? "With Google or a code sent by email, from the buttons at the top right."
                   : (p.credits && creditsLine(p.credits)) || renewalLine()}
               </small>
               {!p.signedIn && choice === "sign-in" && (
-                <button type="button" className="small" onClick={p.onOpenSignIn}>
-                  Sign in
+                <button type="button" className="small" onClick={(e) => p.onOpenSignIn(e)}>
+                  Sign in by email
                 </button>
               )}
               {p.signedIn && p.onBuy && (

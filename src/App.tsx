@@ -49,9 +49,9 @@ function savedKey(): string {
 
 export default function App() {
   const { user, available: signInAvailable } = useUser();
-  // The sign-in controls at the right of the header; the "Sign in" buttons below open their panel.
+  // The sign-in controls at the right of the header; the "Sign in by email" buttons below open their panel.
   const signInBar = useRef<HTMLDivElement>(null);
-  const openSignIn = () => openEmailCode(signInBar.current);
+  const openSignIn = (click: { stopPropagation(): void }) => openEmailCode(signInBar.current, click);
   const [view, setView] = useState<View>({ kind: "upload" });
   // photo2pgn.hintwise.org/pricing opens the packs.
   const [buying, setBuying] = useState(() => window.location.pathname === "/pricing");

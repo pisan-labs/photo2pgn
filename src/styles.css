@@ -102,6 +102,38 @@ code {
   color: #1f1f1f;
 }
 
+/* Focus rings that show on what they sit on: the template's blue inside the white panel (the page's
+   dark-mode --focus is too pale on white), the page's own --focus around the bar's buttons. */
+.hw-signin-panel :focus-visible {
+  outline-color: #0b57d0;
+}
+
+.hw-signin > .hw-signin-button:focus-visible {
+  outline-color: var(--focus);
+}
+
+/* On a touch screen every button here is at least 44px tall (below); the sign-in buttons are made
+   44px outright, so the round ones on a phone stay round (44 by 44) and the email field matches its
+   button. */
+@media (pointer: coarse) {
+  .hw-signin-button {
+    height: 44px;
+    border-radius: 22px;
+  }
+
+  .hw-signin-panel input[type="email"] {
+    height: 44px;
+    border-radius: 22px;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 639.98px) {
+  .hw-signin .hw-signin-icon {
+    width: 44px;
+    padding: 0 11px;
+  }
+}
+
 .brand {
   display: flex;
   gap: 12px;
