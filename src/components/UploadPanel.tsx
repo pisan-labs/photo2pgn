@@ -143,7 +143,7 @@ export function UploadPanel(p: Props) {
               <strong>{p.signedIn ? creditsLabel(p.credits) : "Sign in"}</strong>
               <small>
                 {!p.signedIn
-                  ? "With Google or an email link."
+                  ? "With Google or a code sent by email."
                   : (p.credits && creditsLine(p.credits)) || renewalLine()}
               </small>
               {!p.signedIn && choice === "sign-in" && (

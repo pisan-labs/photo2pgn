@@ -86,13 +86,27 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 16px 0;
+}
+
+/* The HintWise sign-in at the right of the header (src/components/SignIn.tsx; its own styles are
+   src/lib/signin-styles.ts). It keeps the template's light look in both themes, like its light Google
+   button: the fields in its white panel take the panel's colours, not the page's dark ones. */
+.hw-signin-panel {
+  color-scheme: light;
+}
+
+.hw-signin-panel input {
+  background: #ffffff;
+  color: #1f1f1f;
 }
 
 .brand {
   display: flex;
   gap: 12px;
   align-items: center;
+  min-width: 0;
   color: inherit;
   text-decoration: none;
 }
@@ -928,22 +942,6 @@ table.moves {
   color: var(--fixed-line);
 }
 
-.signin-wrap {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 16px;
-  max-width: 480px;
-  margin-left: auto;
-}
-
-.signin-head h2 {
-  margin: 0;
-  font-size: 1.05rem;
-  flex: 1;
-}
-
 .choice .small {
   margin-top: 8px;
 }
@@ -1430,21 +1428,6 @@ a.button {
 /* No way to read it yet: the photo step waits. */
 .dropzone.disabled {
   opacity: 0.6;
-}
-
-/* Signed in: the name (opens the account panel) and Sign out, top right. */
-.top .account {
-  width: auto;
-  gap: 8px;
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-
-.account-name {
-  max-width: 22ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Admins only: add credits to a person. */
