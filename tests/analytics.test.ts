@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { track } from "../src/lib/analytics";
 
-const SCRIPT_SHA = "d2833162b9f18f9f2fdb36dbd62440c13ee26c6600200d8e55ad32b907f00633";
+const SCRIPT_SHA = "60a5d0f1b298e7e2d9f2d64108bdc6a4543488d6abb60d5f3cb6506d20eba9ff";
 const TAG = '<script defer src="/hw-events.js" data-app="photo2pgn"></script>';
 const PAGES = ["index.html", "public/terms.html", "public/refunds.html", "public/privacy.html"];
 

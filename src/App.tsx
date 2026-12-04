@@ -2,13 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { UploadPanel, type Sheet } from "./components/UploadPanel";
 import { BatchPanel, type BatchRun } from "./components/Batch";
 import { MAX_SHEETS, readBatch, type SheetState } from "./lib/batch";
-import { OUT_OF_CREDITS_STORAGE, displayName, outOfCreditsFrom, stillOut, type AccessOption, type OutOfCredits } from "./lib/access";
+import { OUT_OF_CREDITS_STORAGE, outOfCreditsFrom, stillOut, type AccessOption, type OutOfCredits } from "./lib/access";
 import { checkAllowance, creditsOf, outMarkOf, type Allowance } from "./lib/allowance";
 import { ReviewPanel, type ReviewSession } from "./components/ReviewPanel";
-import { SignInPanel, useUser } from "./components/SignIn";
+import { openEmailCode, SignInControls, useUser } from "./components/SignIn";
 import { fitPhotos, type PreparedImage } from "./lib/image";
 import { getByokKey, setByokKey } from "./lib/llm";
-import { currentToken, signOut } from "./lib/auth";
+import { currentToken } from "./lib/auth";
 import { ApiError, forgetJob } from "./lib/api";
 import { describeError, freeReaderFrom, readPhotos, type Phase, type ReadPlan } from "./lib/reading";
 import { load, save } from "./lib/storage";
@@ -48,8 +48,10 @@ function savedKey(): string {
 }
 
 export default function App() {
-  const [signInOpen, setSignInOpen] = useState(false);
-  const { user, available: signInAvailable } = useUser(() => setSignInOpen(false));
+  const { user, available: signInAvailable } = useUser();
+  // The sign-in controls at the right of the header; the "Sign in by email" buttons below open their panel.
+  const signInBar = useRef<HTMLDivElement>(null);
+  const openSignIn = (click: { stopPropagation(): void }) => openEmailCode(signInBar.current, click);
   const [view, setView] = useState<View>({ kind: "upload" });
   // photo2pgn.hintwise.org/pricing opens the packs.
   const [buying, setBuying] = useState(() => window.location.pathname === "/pricing");
@@ -302,33 +304,10 @@ export default function App() {
             <small>Scoresheet photos to PGN files</small>
           </span>
         </a>
-        {/* Signed out, the first step offers the sign-in; signed in: who, and Sign out.
-            The name opens the account panel (Delete my account). */}
-        {user && (
-          <span className="row account">
-            <button
-              type="button"
-              className="link account-name"
-              onClick={() => setSignInOpen((o) => !o)}
-              aria-expanded={signInOpen}
-              title="Your account"
-            >
-              {displayName(user)}
-            </button>
-            <button
-              type="button"
-              className="secondary small"
-              onClick={() => {
-                setSignInOpen(false);
-                void signOut();
-              }}
-            >
-              Sign out
-            </button>
-          </span>
-        )}
+        {/* The HintWise sign-in, as the platform template places it: "Sign in with Google" and "Email
+            code" (the emailed 6-digit code); signed in, the person (Delete my account) and Sign out. */}
+        <SignInControls controls={signInBar} />
       </header>
-      <SignInPanel open={signInOpen} signedIn={Boolean(user)} onClose={() => setSignInOpen(false)} />
 
       <main>
         {handoff && <HandoffBanner handoff={handoff} onCancel={endHandoff} />}
@@ -359,7 +338,7 @@ export default function App() {
                 problem={CHECKOUT_PROBLEM}
                 admin={Boolean(credits?.admin)}
                 buyer={user ? { userId: user.id, email: user.email ?? null } : null}
-                onSignIn={() => setSignInOpen(true)}
+                onSignIn={openSignIn}
                 onClose={() => {
                   setBuying(false);
                   if (window.location.pathname === "/pricing") window.history.replaceState(null, "", "/");
@@ -426,7 +405,7 @@ export default function App() {
               signInAvailable={signInAvailable}
               signedIn={Boolean(user)}
               userEmail={user?.email ?? null}
-              onOpenSignIn={() => setSignInOpen(true)}
+              onOpenSignIn={openSignIn}
               out={out}
               credits={credits}
               choice={choice}
