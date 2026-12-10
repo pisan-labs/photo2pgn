@@ -2,15 +2,77 @@
 // also at /terms, /refunds, /privacy): the HintWise footer byte for byte, the
 // seller and its reseller named, and the numbers taken from src/lib/credits.ts.
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { CREDIT_PACKS, FREE_PER_DAY, FREE_PER_WEEK, REFUND_DAYS, packLabel } from "../src/lib/credits";
-import { faviconSvg, logoSvg } from "./logo";
+import { faviconHref, faviconSvg, logoSvg } from "./logo";
 
 const FOOTER_SHA = "59e0391031a6fb75245c13f761633a8cbecb51ab9ca6311d2c5948170cdea6b3";
 const PAGES = ["terms", "refunds", "privacy"] as const;
 const read = (slug: string) => readFileSync(`public/${slug}.html`, "utf8");
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ");
+
+/**
+ * Every outside host the app's code names: a party on the privacy page's
+ * "Who else handles your data", or null for a link the person may follow (no
+ * data goes there unless they do) and addresses that are not services. A host
+ * added to the code fails the test below until it is placed here.
+ */
+const HOSTS: Record<string, string | null> = {
+  "auth.hintwise.org": "Supabase", // HintWise sign-in, the database, the gateway and the visit counts
+  "challenges.cloudflare.com": "Cloudflare", // Turnstile (src/lib/auth.ts TURNSTILE_SCRIPT), only when the sign-in service asks
+  "cdn.paddle.com": "Paddle",
+  "api.paddle.com": "Paddle",
+  "lichess.org": "Lichess", // "Open in Lichess" posts the game
+  "chesstd.hintwise.org": "Chess TD", // "Send to Chess TD" (src/lib/handoff.ts)
+  "www.chess.com": null, // opened in a new tab; the person pastes the PGN from the clipboard
+  "console.anthropic.com": null, // where to get a key
+  "photo2pgn.hintwise.org": null, // this site
+  "photo2pgn.netlify.app": null, // this site's old name, redirected
+  "studio.hintwise.org": null, // the footer's links
+  "pisanorg.github.io": null,
+  "upvoteme.hintwise.org": null, // a comment
+  "commons.wikimedia.org": null, // the piece images' licence
+  "www.w3.org": null, // the SVG namespace
+  localhost: null, // development
+  x: null, // a base for parsing relative URLs
+};
+
+/** The hosts in the app's sources: src, netlify, index.html, public's scripts and netlify.toml. */
+function hostsInCode(): Set<string> {
+  const files = ["index.html", "netlify.toml", ...readdirSync("public").filter((f) => f.endsWith(".js")).map((f) => `public/${f}`)];
+  for (const dir of ["src", "netlify"]) {
+    for (const f of readdirSync(dir, { recursive: true }) as string[]) if (/\.(tsx?|mts|m?js|html|svg|txt|json|css)$/.test(f)) files.push(`${dir}/${f}`);
+  }
+  const hosts = new Set<string>();
+  for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) hosts.add(m[1].toLowerCase());
+  return hosts;
+}
+
+/** The parties the code makes handle data: its hosts, and three that no host in it names. */
+function partiesInCode(): string[] {
+  const parties = new Set<string>();
+  for (const h of hostsInCode()) {
+    expect(Object.keys(HOSTS), `${h}: a new outside host; add it to HOSTS, and to the privacy page if data goes there`).toContain(h);
+    if (HOSTS[h]) parties.add(HOSTS[h]);
+  }
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { dependencies: Record<string, string> };
+  // The browser calls Anthropic's API (its SDK's default host) with the visitor's key.
+  if (pkg.dependencies["@anthropic-ai/sdk"]) parties.add("Anthropic");
+  // Netlify serves the site and runs its functions.
+  if (existsSync("netlify.toml") && readdirSync("netlify/functions").length > 0) parties.add("Netlify");
+  // Email sign-in goes through the platform's sign-in-link function, which sends the email through
+  // Resend (claude-built-apps docs/platform.md, "The link").
+  if (readFileSync("src/lib/auth.ts", "utf8").includes("/functions/v1/sign-in-link")) parties.add("Resend");
+  return [...parties].sort();
+}
+
+/** The names in the privacy page's "Who else handles your data", each item's text before its colon. */
+function namedParties(html: string): string[] {
+  const start = html.indexOf("<h2>Who else handles your data</h2>");
+  const section = html.slice(start, html.indexOf("<h2>", start + 1));
+  return [...section.matchAll(/<li>([^:<]+):/g)].map((m) => m[1].trim()).sort();
+}
 
 describe("legal pages", () => {
   for (const slug of PAGES) {
@@ -22,6 +84,7 @@ describe("legal pages", () => {
       const markup = html.slice(start, html.indexOf("</site-footer>", start) + "</site-footer>".length);
       expect(createHash("sha256").update(markup).digest("hex")).toBe(FOOTER_SHA);
       expect(faviconSvg(html)).toBe(logoSvg());
+      expect(faviconHref(html)).not.toMatch(/[\s<>#]/);
       expect(text(html)).toContain("HintWise");
       for (const other of PAGES.filter((p) => p !== slug)) expect(html).toContain(`href="/${other}.html"`);
     });
@@ -47,8 +110,14 @@ describe("legal pages", () => {
   });
 
   it("privacy: every party that handles data, and how to reach us", () => {
-    const t = text(read("privacy"));
-    for (const who of ["Anthropic", "Supabase", "Netlify", "Paddle", "Lichess", "Chess TD"]) expect(t).toContain(who);
+    const html = read("privacy");
+    const t = text(html);
+    // The list names exactly the parties the code makes handle data (derived above).
+    expect(namedParties(html)).toEqual(partiesInCode());
+    expect(partiesInCode()).toEqual(["Anthropic", "Chess TD", "Cloudflare", "Lichess", "Netlify", "Paddle", "Resend", "Supabase"]);
+    // The owner's words for the two sign-in parties ("7dec06:46 yes all", item 6, option 1).
+    expect(t).toContain("Cloudflare: only when the sign-in service asks for a check, Cloudflare Turnstile checks that a person is asking.");
+    expect(t).toContain("Resend: sends the sign-in email.");
     expect(t).toContain("builder@hintwise.org");
     // The admin's list of users (owner, 13 Nov): what is kept, and who sees it.
     expect(t).toContain("when you first and last used it");

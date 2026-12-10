@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { faviconSvg, logoSvg } from "./logo";
+import { faviconHref, faviconSvg, logoSvg } from "./logo";
 
 const html = readFileSync("index.html", "utf8");
 
@@ -23,6 +23,8 @@ describe("HintWise footer", () => {
   it("uses photo2pgn's own logo as the favicon (owner, 15 Nov), not the HintWise one", () => {
     expect(faviconSvg(html)).toBe(logoSvg());
     expect(html).not.toContain("%23312E81");
+    // A valid URL (html-validation-2026-12-06, group 1): no bare space, <, > or #, which also cuts the icon short.
+    expect(faviconHref(html)).not.toMatch(/[\s<>#]/);
   });
   it("has no printable scoresheet any more (owner, 12 Nov)", () => {
     expect(() => readFileSync("public/scoresheet.html")).toThrow();
