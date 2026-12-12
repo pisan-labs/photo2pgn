@@ -163,3 +163,5 @@
 2026-12-04 [doc] privacy.html, the owner's "codebox yes a" (4 Dec; RP2C.1-7): "In your browser" names the sign-in's two notes, hintwise.browserId (a random id sent with each sign-in email request and code, for the per-browser limits and so a code works only in the browser that asked) and hintwise.signInCodeAt (only the time a code was last asked, so the panel can lead back to the code box for 10 minutes)
 
 2026-12-04 [doc] privacy.html and terms.html, check of the privacy sentence: both pages dated 4 December 2026, since this branch changes both (RP2C.F2-1); the sentence split in the Reviewer's words, "your browser" in place of "it", the id sent when a code is asked for or checked, the time one was last sent, the panel offering a way back to the code box (RP2C.F2-2)
+
+2026-12-12 [code] The HintWise footer re-pasted from claude-built-apps footerHtml("photo2pgn") in index.html and the three legal pages: "More apps" now links hintwise.org (was studio.hintwise.org); the footer and legal tests pin the new sha256.

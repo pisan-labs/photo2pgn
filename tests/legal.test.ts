@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { CREDIT_PACKS, FREE_PER_DAY, FREE_PER_WEEK, REFUND_DAYS, packLabel } from "../src/lib/credits";
 import { faviconSvg, logoSvg } from "./logo";
 
-const FOOTER_SHA = "59e0391031a6fb75245c13f761633a8cbecb51ab9ca6311d2c5948170cdea6b3";
+const FOOTER_SHA = "443302872b817fb63aab05e983c6a355347fb77f05d8575409284fb03caf51cc";
 const PAGES = ["terms", "refunds", "privacy"] as const;
 const read = (slug: string) => readFileSync(`public/${slug}.html`, "utf8");
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ");
