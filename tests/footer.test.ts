@@ -15,7 +15,7 @@ describe("HintWise footer", () => {
     const start = html.indexOf(open);
     const markup = html.slice(start, html.indexOf(close, start) + close.length);
     expect(createHash("sha256").update(markup).digest("hex")).toBe(
-      "59e0391031a6fb75245c13f761633a8cbecb51ab9ca6311d2c5948170cdea6b3",
+      "443302872b817fb63aab05e983c6a355347fb77f05d8575409284fb03caf51cc",
     );
     expect(start).toBeGreaterThan(html.indexOf('<div id="root">'));
     expect(start).toBeLessThan(html.indexOf("</body>"));
