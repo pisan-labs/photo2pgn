@@ -29,6 +29,7 @@ const HOSTS: Record<string, string | null> = {
   "console.anthropic.com": null, // where to get a key
   "photo2pgn.hintwise.org": null, // this site
   "photo2pgn.netlify.app": null, // this site's old name, redirected
+  "hintwise.org": null, // the footer's "More apps" link (since 12 Dec)
   "studio.hintwise.org": null, // the footer's links
   "pisanorg.github.io": null,
   "upvoteme.hintwise.org": null, // a comment
