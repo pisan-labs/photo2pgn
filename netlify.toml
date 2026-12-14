@@ -60,9 +60,16 @@
 
 # No Cross-Origin-Opener-Policy: Chess TD opens this site in a tab and sends
 # the game back through window.opener, which "same-origin" would cut.
+# No other site may frame these pages (TR-photo2pgn-2): the sign-in's one-click
+# buttons and the key kept in this browser are not for a page that frames them.
+# This policy sets only frame-ancestors; it restricts no script, style or
+# connection (a full policy needs its own review: Paddle, Turnstile, Lichess).
+# tests/headers.test.ts pins both lines.
 [[headers]]
   for = "/*"
   [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(self), microphone=(), geolocation=()"

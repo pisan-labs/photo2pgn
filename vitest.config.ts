@@ -5,7 +5,10 @@ export default defineConfig({
     include: ["tests/**/*.test.{ts,tsx}"],
     // Coverage instrumentation slows the engine down about fourfold; speed
     // checks allow for it, and so does the time limit of every test.
-    env: { PERF_FACTOR: process.argv.includes("--coverage") ? "4" : "1" },
+    // No Supabase env in tests, whatever the shell or a local .env holds: the
+    // sign-in template's defaults would otherwise reach the real service
+    // (tests/auth.test.ts checks the blank values; TR-photo2pgn-3).
+    env: { PERF_FACTOR: process.argv.includes("--coverage") ? "4" : "1", VITE_SUPABASE_URL: "", VITE_SUPABASE_ANON_KEY: "" },
     testTimeout: process.argv.includes("--coverage") ? 20_000 : 5_000,
     coverage: {
       provider: "v8",
