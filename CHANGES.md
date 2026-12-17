@@ -172,3 +172,5 @@
 
 2026-12-12 [code] The HintWise footer re-pasted from claude-built-apps footerHtml("photo2pgn") in index.html and the three legal pages: "More apps" now links hintwise.org (was studio.hintwise.org); the footer and legal tests pin the new sha256.
 2026-12-17 [doc] privacy.html, the owner's "14dec06:46 yes all", decision 3: the Cloudflare item of "Who else handles your data" becomes "Cloudflare: carries the traffic to HintWise's sign-in service, and when that service asks for a check, Cloudflare Turnstile checks that a person is asking." (was "Cloudflare: only when the sign-in service asks for a check, ..."), because auth.hintwise.org answers through Cloudflare's network (TR-pps-1); copy only, tests/legal.test.ts pins the new line; the "Last updated" date is left for the release
+
+2026-12-17 [doc] privacy.html: "Last updated" set to 17 December 2026, the release date of the Cloudflare line (R1.15-1)
