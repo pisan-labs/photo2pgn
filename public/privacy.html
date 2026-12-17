@@ -61,7 +61,7 @@
       <ul>
         <li>Anthropic: reads the photos.</li>
         <li>Supabase: accounts, saved games, the records of readings and credits, and the visit counts.</li>
-        <li>Cloudflare: only when the sign-in service asks for a check, Cloudflare Turnstile checks that a person is asking.</li>
+        <li>Cloudflare: carries the traffic to HintWise's sign-in service, and when that service asks for a check, Cloudflare Turnstile checks that a person is asking.</li>
         <li>Resend: sends the sign-in email.</li>
         <li>Netlify: hosts the site, and keeps standard server logs (such as IP addresses) for security and running the service.</li>
         <li>Paddle: sells credits, and handles payment and tax.</li>

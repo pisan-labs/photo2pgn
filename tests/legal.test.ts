@@ -20,7 +20,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g
  */
 const HOSTS: Record<string, string | null> = {
   "auth.hintwise.org": "Supabase", // HintWise sign-in, the database, the gateway and the visit counts
-  "challenges.cloudflare.com": "Cloudflare", // Turnstile (src/lib/auth.ts TURNSTILE_SCRIPT), only when the sign-in service asks
+  "challenges.cloudflare.com": "Cloudflare", // Turnstile (src/lib/auth.ts TURNSTILE_SCRIPT), only when the sign-in service asks; Cloudflare also carries auth.hintwise.org for Supabase
   "cdn.paddle.com": "Paddle",
   "api.paddle.com": "Paddle",
   "lichess.org": "Lichess", // "Open in Lichess" posts the game
@@ -116,8 +116,9 @@ describe("legal pages", () => {
     // The list names exactly the parties the code makes handle data (derived above).
     expect(namedParties(html)).toEqual(partiesInCode());
     expect(partiesInCode()).toEqual(["Anthropic", "Chess TD", "Cloudflare", "Lichess", "Netlify", "Paddle", "Resend", "Supabase"]);
-    // The owner's words for the two sign-in parties ("7dec06:46 yes all", item 6, option 1).
-    expect(t).toContain("Cloudflare: only when the sign-in service asks for a check, Cloudflare Turnstile checks that a person is asking.");
+    // The owner's words for the two sign-in parties ("7dec06:46 yes all", item 6, option 1;
+    // the Cloudflare line as changed by "14dec06:46 yes all", decision 3).
+    expect(t).toContain("Cloudflare: carries the traffic to HintWise's sign-in service, and when that service asks for a check, Cloudflare Turnstile checks that a person is asking.");
     expect(t).toContain("Resend: sends the sign-in email.");
     expect(t).toContain("builder@hintwise.org");
     // The admin's list of users (owner, 13 Nov): what is kept, and who sees it.
